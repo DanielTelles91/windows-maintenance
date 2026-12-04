@@ -122,11 +122,6 @@
 Ele detecta corrupção na estrutura interna do Windows e pode baixar componentes corretos do Windows Update para substituir arquivos danificados.
 </value>
   </data>
-  <data name="label15.Text" xml:space="preserve">
-    <value>A Limpeza do Sistema remove arquivos temporários acumulados na pasta Temp do Windows e na pasta Temp do usuário, liberando espaço em disco sem afetar documentos ou configurações pessoais.
-Também executa a análise do repositório de componentes do Windows (WinSxS) pelo DISM, que informa o tamanho real ocupado e indica se uma limpeza de componentes antigos é recomendada.
-</value>
-  </data>
   <data name="label4.Text" xml:space="preserve">
     <value>O Check Disk é uma ferramenta nativa do Windows que verifica a integridade do sistema de arquivos e do disco rígido e SSD.
 Ela identifica erros lógicos, setores defeituosos e inconsistências no volume, podendo corrigi-los automaticamente para garantir a estabilidade e a segurança dos dados.</value>
@@ -140,6 +135,11 @@ Ele compara os arquivos do sistema com versões originais armazenadas pelo Windo
     <value>A Análise de Performance do Boot monitora o tempo de inicialização do Windows e identifica aplicativos, drivers e serviços que impactam negativamente o desempenho do sistema durante o boot.
 
 Ela utiliza os mecanismos de diagnóstico nativos do Windows para exibir informações detalhadas sobre atrasos na inicialização, permitindo identificar componentes que aumentam o tempo de carregamento do sistema operacional.</value>
+  </data>
+  <data name="label15.Text" xml:space="preserve">
+    <value>A Limpeza do Sistema remove arquivos temporários acumulados na pasta Temp do Windows e na pasta Temp do usuário, liberando espaço em disco sem afetar documentos ou configurações pessoais.
+Também executa a análise do repositório de componentes do Windows (WinSxS) pelo DISM, que informa o tamanho real ocupado e indica se uma limpeza de componentes antigos é recomendada.
+</value>
   </data>
   <metadata name="contextMenuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>

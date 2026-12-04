@@ -10,6 +10,7 @@ using System.Linq;
 using System.Media;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Manutenção_Windows.Controls;
 
 /**
  *
@@ -28,11 +29,30 @@ namespace Manutenção_Windows
 
         private List<BootPerformanceModel> _dadosBoot;
 
+        private bool navegadoresAnalisados = false;
+
         public Form1()
         {
             InitializeComponent();
+            treeLimpezaNavegadores.SelectionChanged +=
+    TreeLimpezaNavegadores_SelectionChanged;
+
+           
         }
 
+        private void TreeLimpezaNavegadores_SelectionChanged(
+      object sender, EventArgs e)
+        {
+            long total = treeLimpezaNavegadores.SelectedBytes;
+
+            lblTotalNavegadores.Text =
+                "Total selecionado: " +
+                BrowserCleanupTree.FormatarTamanho(total);
+
+            btnLimparNavegadores.Enabled =
+                navegadoresAnalisados &&
+                treeLimpezaNavegadores.GetSelectedItems().Count > 0;
+        }
 
 
         private async void btnRelatorio_Click(object sender, EventArgs e) // Exibe relatorio por unidade selecionada
@@ -1112,7 +1132,7 @@ namespace Manutenção_Windows
                         "Falha na limpeza do Component Store.";
 
                     return;
-                }
+                } 
 
                 lblStatusLimpeza.Text =
                     "Manutenção concluída. Atualizando análise...";
@@ -1202,8 +1222,337 @@ namespace Manutenção_Windows
             }
         }
 
+        private async void btnAnalisarNavegadores_Click(
+      object sender, EventArgs e)
+        {
+            btnAnalisarNavegadores.Enabled = false;
+            btnLimparNavegadores.Enabled = false;
+            navegadoresAnalisados = false;
+
+            progressNavegadores.Style = ProgressBarStyle.Marquee;
+            progressNavegadores.Visible = true;
+
+            lblStatusNavegadores.Text =
+                "Analisando navegadores...";
+
+            treeLimpezaNavegadores.ClearAnalysis();
+
+            try
+            {
+                BrowserCleanupAnalysisService service =
+                    new BrowserCleanupAnalysisService();
+
+                var resultados = await service.AnalyzeAsync();
+
+                navegadoresAnalisados = true;
+
+                foreach (var resultado in resultados)
+                {
+                    treeLimpezaNavegadores.SetCategorySize(
+                        resultado.BrowserName,
+                        resultado.CategoryName,
+                        resultado.SizeBytes);
+                }
+
+                if (resultados.Count > 0)
+                {
+                    lblStatusNavegadores.Text =
+                        "Análise concluída. " +
+                        resultados.Count +
+                        " categorias analisadas.";
+                }
+                else
+                {
+                    lblStatusNavegadores.Text =
+                        "Nenhum perfil de navegador encontrado.";
+                }
+            }
+            catch (Exception ex)
+            {
+                lblStatusNavegadores.Text =
+                    "Erro durante a análise.";
+
+                MessageBox.Show(
+                    "Ocorreu um erro ao analisar os navegadores:\n\n" +
+                    ex.Message,
+                    "Análise de navegadores",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                progressNavegadores.Style = ProgressBarStyle.Blocks;
+                progressNavegadores.Value = 100;
+                progressNavegadores.Visible = true;
+
+
+                btnAnalisarNavegadores.Enabled = true;
+
+               
+                btnLimparNavegadores.Enabled =
+    navegadoresAnalisados &&
+    treeLimpezaNavegadores.GetSelectedItems().Count > 0;
+            }
+        }
 
 
 
+
+
+
+
+
+
+
+
+
+
+        private async void btnLimparNavegadores_Click(
+     object sender, EventArgs e)
+        {
+            var selecionados =
+                treeLimpezaNavegadores.GetSelectedItems();
+
+            if (selecionados.Count == 0)
+            {
+                MessageBox.Show(
+                    "Selecione pelo menos uma categoria.",
+                    "Limpeza de Navegadores",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
+            // Categorias disponíveis para limpeza.
+            string[] categoriasDisponiveis =
+            {
+    "Cache de navegação",
+    "Cache de GPU",
+    "Cache de código",
+    "Histórico de navegação e downloads",
+    "Cookies e dados de sites",
+    "Sessões"
+};
+
+            bool possuiCategoriaNaoImplementada =
+                selecionados.Exists(x =>
+                    !categoriasDisponiveis.Contains(
+                        x.CategoryName,
+                        StringComparer.OrdinalIgnoreCase));
+
+            if (possuiCategoriaNaoImplementada)
+            {
+                MessageBox.Show(
+                    "Uma ou mais categorias selecionadas não são reconhecidas.",
+                    "Limpeza de Navegadores",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            string detalhes = "";
+
+            foreach (var item in selecionados)
+            {
+                detalhes +=
+                    "• " + item.BrowserName + "\n" +
+                    "  " + item.CategoryName + "\n" +
+                    "  Tamanho: " +
+                    BrowserCleanupTree.FormatarTamanho(item.SizeBytes) +
+                    "\n\n";
+            }
+
+            DialogResult confirmacao = MessageBox.Show(
+                "Deseja realmente limpar os seguintes dados?\n\n" +
+                detalhes +
+"Serão excluídos somente os dados das categorias selecionadas.\n\n" +
+"Observações:\n" +
+"• O histórico e os registros de downloads serão apagados, " +
+"mas os arquivos baixados serão preservados.\n" +
+"• Cookies e dados de sites podem desconectar você dos sites.\n" +
+"• Os dados de sessão e restauração de abas serão removidos.\n" +
+"• Senhas e favoritos serão preservados, desde que a limpeza " +
+"do histórico do Firefox seja implementada sem excluir o places.sqlite.\n\n" +
+                "Os navegadores selecionados precisam estar fechados.\n\n" +
+                "Deseja continuar?",
+                "Confirmar limpeza dos navegadores",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirmacao != DialogResult.Yes)
+                return;
+
+            btnLimparNavegadores.Enabled = false;
+            btnAnalisarNavegadores.Enabled = false;
+
+            progressNavegadores.Style = ProgressBarStyle.Marquee;
+            progressNavegadores.MarqueeAnimationSpeed = 30;
+            progressNavegadores.Visible = true;
+
+            lblStatusNavegadores.Text =
+                "Limpando categorias selecionadas dos navegadores...";
+
+            try
+            {
+                BrowserCleanupService service =
+                    new BrowserCleanupService();
+
+                var resultado =
+                    await service.CleanAsync(selecionados);
+
+                if (resultado.Blocked)
+                {
+                    lblStatusNavegadores.Text =
+                        "Limpeza não iniciada.";
+
+                    MessageBox.Show(
+                        resultado.BlockedReason,
+                        "Limpeza de Navegadores",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                // Atualiza a análise para mostrar o tamanho
+                // que realmente permaneceu em cada categoria.
+                lblStatusNavegadores.Text =
+                    "Limpeza concluída. Atualizando análise...";
+
+                treeLimpezaNavegadores.ClearAnalysis();
+
+                BrowserCleanupAnalysisService analysisService =
+                    new BrowserCleanupAnalysisService();
+
+                var novosResultados =
+                    await analysisService.AnalyzeAsync();
+
+                foreach (var item in novosResultados)
+                {
+                    treeLimpezaNavegadores.SetCategorySize(
+                        item.BrowserName,
+                        item.CategoryName,
+                        item.SizeBytes);
+                }
+
+                navegadoresAnalisados = true;
+
+                lblStatusNavegadores.Text =
+                    resultado.Errors.Count == 0
+                    ? "Limpeza concluída e análise atualizada."
+                    : "Limpeza concluída com algumas falhas.";
+
+                string relatorio =
+                    "Resultado da limpeza de navegadores\n\n" +
+                    "Arquivos excluídos: " +
+                    resultado.FilesDeleted + "\n" +
+                    "Pastas removidas: " +
+                    resultado.DirectoriesDeleted + "\n" +
+                    "Espaço liberado: " +
+                    BrowserCleanupTree.FormatarTamanho(
+                        resultado.BytesFreed) + "\n" +
+                    "Falhas: " +
+                    resultado.Errors.Count;
+
+                if (resultado.Errors.Count > 0)
+                {
+                    relatorio += "\n\nDetalhes das falhas:\n";
+
+                    foreach (string erro in resultado.Errors.Take(10))
+                    {
+                        relatorio += "\n• " + erro;
+                    }
+
+                    if (resultado.Errors.Count > 10)
+                    {
+                        relatorio +=
+                            "\n\nE mais " +
+                            (resultado.Errors.Count - 10) +
+                            " falha(s).";
+                    }
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+                 // DEBUG; salva area de trabalho
+                if (resultado.Errors.Count > 0)
+                {
+                    string caminhoRelatorio = Path.Combine(
+                        Environment.GetFolderPath(
+                            Environment.SpecialFolder.DesktopDirectory),
+                        "Relatorio_Limpeza_Navegadores.txt");
+
+                    File.WriteAllText(caminhoRelatorio, relatorio);
+
+                    relatorio +=
+                        "\n\nRelatório completo salvo na Área de Trabalho:\n" +
+                        caminhoRelatorio;
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                MessageBox.Show(
+                    relatorio,
+                    "Resultado da limpeza",
+                    MessageBoxButtons.OK,
+                    resultado.Errors.Count == 0
+                        ? MessageBoxIcon.Information
+                        : MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                navegadoresAnalisados = false;
+
+                lblStatusNavegadores.Text =
+                    "Erro durante a limpeza.";
+
+
+                MessageBox.Show(
+                    "Ocorreu um erro durante a limpeza:\n\n" +
+                    ex.Message,
+                    "Limpeza de Navegadores",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                progressNavegadores.Style = ProgressBarStyle.Blocks;
+                progressNavegadores.MarqueeAnimationSpeed = 0;
+                progressNavegadores.Value = 100;
+                progressNavegadores.Visible = true;
+
+                btnAnalisarNavegadores.Enabled = true;
+
+                btnLimparNavegadores.Enabled =
+                    navegadoresAnalisados &&
+                    treeLimpezaNavegadores.GetSelectedItems().Count > 0;
+            }
+        }
     }
 }
