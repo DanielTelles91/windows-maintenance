@@ -82,6 +82,9 @@
             this.btnAnalisarLimpeza = new System.Windows.Forms.Button();
             this.label14 = new System.Windows.Forms.Label();
             this.tabLimpezaNavegadores = new System.Windows.Forms.TabPage();
+            this.picAnimacaoNavegador = new System.Windows.Forms.PictureBox();
+            this.label16 = new System.Windows.Forms.Label();
+            this.pnlArvoreNavegadores = new System.Windows.Forms.Panel();
             this.lblTotalNavegadores = new System.Windows.Forms.Label();
             this.lblStatusNavegadores = new System.Windows.Forms.Label();
             this.progressNavegadores = new System.Windows.Forms.ProgressBar();
@@ -92,7 +95,6 @@
             this.btnRelatorioBoot = new System.Windows.Forms.Button();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.treeLimpezaNavegadores = new Manutenção_Windows.Controls.BrowserCleanupTree();
-            this.pnlArvoreNavegadores = new System.Windows.Forms.Panel();
             this.tabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -108,6 +110,7 @@
             this.tabLimpeza.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picAnimacaoLimpezaSistema)).BeginInit();
             this.tabLimpezaNavegadores.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picAnimacaoNavegador)).BeginInit();
             this.pnlArvoreNavegadores.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -137,7 +140,7 @@
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.Padding = new System.Drawing.Point(10, 4);
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(1051, 922);
+            this.tabControl1.Size = new System.Drawing.Size(1051, 784);
             this.tabControl1.TabIndex = 6;
             // 
             // tabPage1
@@ -156,7 +159,7 @@
             this.tabPage1.Margin = new System.Windows.Forms.Padding(4);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(4);
-            this.tabPage1.Size = new System.Drawing.Size(1043, 890);
+            this.tabPage1.Size = new System.Drawing.Size(1043, 752);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Bem Vindo";
             // 
@@ -225,7 +228,7 @@
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(113, 25);
             this.label7.TabIndex = 3;
-            this.label7.Text = "Versão 1.1";
+            this.label7.Text = "Versão 1.2";
             // 
             // label5
             // 
@@ -275,7 +278,7 @@
             this.tabPage2.Location = new System.Drawing.Point(4, 28);
             this.tabPage2.Margin = new System.Windows.Forms.Padding(0);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Size = new System.Drawing.Size(1043, 890);
+            this.tabPage2.Size = new System.Drawing.Size(1043, 752);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "CheckDisk";
             // 
@@ -382,7 +385,7 @@
             this.tabPage4.Location = new System.Drawing.Point(4, 28);
             this.tabPage4.Margin = new System.Windows.Forms.Padding(4);
             this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Size = new System.Drawing.Size(1043, 890);
+            this.tabPage4.Size = new System.Drawing.Size(1043, 752);
             this.tabPage4.TabIndex = 3;
             this.tabPage4.Text = "SFC";
             // 
@@ -443,7 +446,7 @@
             this.tabPage3.Location = new System.Drawing.Point(4, 28);
             this.tabPage3.Margin = new System.Windows.Forms.Padding(4);
             this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Size = new System.Drawing.Size(1043, 890);
+            this.tabPage3.Size = new System.Drawing.Size(1043, 752);
             this.tabPage3.TabIndex = 2;
             this.tabPage3.Text = "DISM";
             // 
@@ -505,7 +508,7 @@
             this.tabPage6.Margin = new System.Windows.Forms.Padding(4);
             this.tabPage6.Name = "tabPage6";
             this.tabPage6.Padding = new System.Windows.Forms.Padding(4);
-            this.tabPage6.Size = new System.Drawing.Size(1043, 890);
+            this.tabPage6.Size = new System.Drawing.Size(1043, 752);
             this.tabPage6.TabIndex = 5;
             this.tabPage6.Text = "Análise de Boot";
             // 
@@ -568,7 +571,7 @@
             this.tabLimpeza.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.tabLimpeza.Name = "tabLimpeza";
             this.tabLimpeza.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.tabLimpeza.Size = new System.Drawing.Size(1043, 890);
+            this.tabLimpeza.Size = new System.Drawing.Size(1043, 752);
             this.tabLimpeza.TabIndex = 6;
             this.tabLimpeza.Text = "Limpeza do Sistema";
             // 
@@ -706,6 +709,8 @@
             // tabLimpezaNavegadores
             // 
             this.tabLimpezaNavegadores.BackColor = System.Drawing.Color.Gainsboro;
+            this.tabLimpezaNavegadores.Controls.Add(this.picAnimacaoNavegador);
+            this.tabLimpezaNavegadores.Controls.Add(this.label16);
             this.tabLimpezaNavegadores.Controls.Add(this.pnlArvoreNavegadores);
             this.tabLimpezaNavegadores.Controls.Add(this.lblTotalNavegadores);
             this.tabLimpezaNavegadores.Controls.Add(this.lblStatusNavegadores);
@@ -715,9 +720,37 @@
             this.tabLimpezaNavegadores.Location = new System.Drawing.Point(4, 28);
             this.tabLimpezaNavegadores.Name = "tabLimpezaNavegadores";
             this.tabLimpezaNavegadores.Padding = new System.Windows.Forms.Padding(3);
-            this.tabLimpezaNavegadores.Size = new System.Drawing.Size(1043, 890);
+            this.tabLimpezaNavegadores.Size = new System.Drawing.Size(1043, 752);
             this.tabLimpezaNavegadores.TabIndex = 7;
             this.tabLimpezaNavegadores.Text = "Limpeza de Navegadores";
+            // 
+            // picAnimacaoNavegador
+            // 
+            this.picAnimacaoNavegador.Image = global::Manutenção_Windows.Properties.Resources.navegador_Limpeza_1;
+            this.picAnimacaoNavegador.Location = new System.Drawing.Point(43, 39);
+            this.picAnimacaoNavegador.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.picAnimacaoNavegador.Name = "picAnimacaoNavegador";
+            this.picAnimacaoNavegador.Size = new System.Drawing.Size(43, 39);
+            this.picAnimacaoNavegador.TabIndex = 11;
+            this.picAnimacaoNavegador.TabStop = false;
+            // 
+            // label16
+            // 
+            this.label16.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label16.Location = new System.Drawing.Point(124, 17);
+            this.label16.Name = "label16";
+            this.label16.Size = new System.Drawing.Size(844, 129);
+            this.label16.TabIndex = 10;
+            this.label16.Text = resources.GetString("label16.Text");
+            // 
+            // pnlArvoreNavegadores
+            // 
+            this.pnlArvoreNavegadores.AutoScroll = true;
+            this.pnlArvoreNavegadores.Controls.Add(this.treeLimpezaNavegadores);
+            this.pnlArvoreNavegadores.Location = new System.Drawing.Point(3, 160);
+            this.pnlArvoreNavegadores.Name = "pnlArvoreNavegadores";
+            this.pnlArvoreNavegadores.Size = new System.Drawing.Size(1037, 422);
+            this.pnlArvoreNavegadores.TabIndex = 7;
             // 
             // lblTotalNavegadores
             // 
@@ -798,7 +831,7 @@
             this.treeLimpezaNavegadores.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.treeLimpezaNavegadores.BackColor = System.Drawing.Color.White;
+            this.treeLimpezaNavegadores.BackColor = System.Drawing.Color.WhiteSmoke;
             this.treeLimpezaNavegadores.Cursor = System.Windows.Forms.Cursors.Default;
             this.treeLimpezaNavegadores.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.treeLimpezaNavegadores.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
@@ -807,15 +840,6 @@
             this.treeLimpezaNavegadores.Size = new System.Drawing.Size(1037, 419);
             this.treeLimpezaNavegadores.TabIndex = 0;
             this.treeLimpezaNavegadores.Text = "browserCleanupTree1";
-            // 
-            // pnlArvoreNavegadores
-            // 
-            this.pnlArvoreNavegadores.AutoScroll = true;
-            this.pnlArvoreNavegadores.Controls.Add(this.treeLimpezaNavegadores);
-            this.pnlArvoreNavegadores.Location = new System.Drawing.Point(3, 160);
-            this.pnlArvoreNavegadores.Name = "pnlArvoreNavegadores";
-            this.pnlArvoreNavegadores.Size = new System.Drawing.Size(1037, 422);
-            this.pnlArvoreNavegadores.TabIndex = 7;
             // 
             // Form1
             // 
@@ -853,6 +877,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.picAnimacaoLimpezaSistema)).EndInit();
             this.tabLimpezaNavegadores.ResumeLayout(false);
             this.tabLimpezaNavegadores.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.picAnimacaoNavegador)).EndInit();
             this.pnlArvoreNavegadores.ResumeLayout(false);
             this.ResumeLayout(false);
 
@@ -922,5 +947,7 @@
         private System.Windows.Forms.Label lblStatusNavegadores;
         private System.Windows.Forms.Panel pnlArvoreNavegadores;
         private Controls.BrowserCleanupTree treeLimpezaNavegadores;
+        private System.Windows.Forms.PictureBox picAnimacaoNavegador;
+        private System.Windows.Forms.Label label16;
     }
 }

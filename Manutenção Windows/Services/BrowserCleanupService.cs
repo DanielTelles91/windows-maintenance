@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Data.SQLite;
 
 /**
  *
@@ -21,6 +22,7 @@ namespace Manutenção_Windows.Services
             public int FilesDeleted { get; set; }
             public int DirectoriesDeleted { get; set; }
             public long BytesFreed { get; set; }
+            public int RecordsDeleted { get; set; }
 
             public List<string> Errors { get; set; } =
                 new List<string>();
@@ -105,28 +107,7 @@ namespace Manutenção_Windows.Services
                 }
             }
 
-            // O banco places.sqlite também armazena os favoritos do Firefox.
-            // Não podemos excluí-lo inteiro para limpar somente o histórico. FUTURA IMPLEMENTAÇÃO
-            bool historicoFirefoxSelecionado = selectedItems.Any(x =>
-                x.BrowserName.Equals(
-                    "Mozilla Firefox",
-                    StringComparison.OrdinalIgnoreCase) &&
-                x.CategoryName.Equals(
-                    "Histórico de navegação e downloads",
-                    StringComparison.OrdinalIgnoreCase));
 
-            if (historicoFirefoxSelecionado)
-            {
-                result.BlockedReason =
-                    "A limpeza do histórico do Firefox ainda não está disponível " +
-                    "com segurança.\n\n" +
-                    "O banco de dados utilizado pelo Firefox também armazena " +
-                    "os favoritos. A exclusão desse arquivo poderia apagar " +
-                    "seus favoritos.\n\n" +
-                    "Desmarque a categoria de histórico do Firefox para continuar.";
-
-                return result;
-            }
 
             // Verifica todos os navegadores selecionados antes
             // de começar qualquer exclusão.
@@ -430,6 +411,14 @@ namespace Manutenção_Windows.Services
 
                     string profileName = Path.GetFileName(profile);
 
+                    // Histórico de navegação e downloads
+                    if (categorias.Historico)
+                    {
+                        LimparHistoricoFirefox(
+                            Path.Combine(profile, "places.sqlite"),
+                            result);
+                    }
+
                     string localProfile = Path.Combine(
                         localProfilesPath,
                         profileName);
@@ -488,6 +477,144 @@ namespace Manutenção_Windows.Services
             catch (IOException ex)
             {
                 result.Errors.Add("Firefox: " + ex.Message);
+            }
+        }
+
+
+
+        private void LimparHistoricoFirefox(
+            string databasePath,
+            CleanupResult result)
+        {
+            if (!File.Exists(databasePath))
+                return;
+
+            try
+            {
+                // Não abre bancos que sejam links simbólicos.
+                if ((File.GetAttributes(databasePath) &
+                    FileAttributes.ReparsePoint) != 0)
+                {
+                    result.Errors.Add(
+                        "Banco Firefox ignorado por ser um link: " +
+                        databasePath);
+
+                    return;
+                }
+
+                string connectionString =
+                    $"Data Source={databasePath};Version=3;";
+
+                using (SQLiteConnection connection =
+                    new SQLiteConnection(connectionString))
+                {
+                    connection.Open();
+
+                    using (SQLiteTransaction transaction =
+                        connection.BeginTransaction())
+                    {
+                        int registrosExcluidos = 0;
+
+                        // Histórico de navegação.
+                        if (TabelaExiste(
+                            connection,
+                            transaction,
+                            "moz_historyvisits"))
+                        {
+                            registrosExcluidos += ExecutarDelete(
+                                connection,
+                                transaction,
+                                "DELETE FROM moz_historyvisits;");
+                        }
+
+                        // Histórico digitado na barra de endereços.
+                        if (TabelaExiste(
+                            connection,
+                            transaction,
+                            "moz_inputhistory"))
+                        {
+                            registrosExcluidos += ExecutarDelete(
+                                connection,
+                                transaction,
+                                "DELETE FROM moz_inputhistory;");
+                        }
+
+                        // Registros de downloads.
+                        if (TabelaExiste(
+                            connection,
+                            transaction,
+                            "moz_annos") &&
+                            TabelaExiste(
+                            connection,
+                            transaction,
+                            "moz_anno_attributes"))
+                        {
+                            registrosExcluidos += ExecutarDelete(
+                                connection,
+                                transaction,
+                                @"
+                        DELETE FROM moz_annos
+                        WHERE anno_attribute_id IN
+                        (
+                            SELECT id
+                            FROM moz_anno_attributes
+                            WHERE name IN
+                            (
+                                'downloads/destinationFileURI',
+                                'downloads/metaData',
+                                'downloads/destinationFileName'
+                            )
+                        );");
+                        }
+
+                        // Confirma todas as alterações juntas.
+                        transaction.Commit();
+
+                        result.RecordsDeleted += registrosExcluidos;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(
+                    "Histórico do Firefox (" +
+                    Path.GetFileName(Path.GetDirectoryName(databasePath)) +
+                    "): " + ex.Message);
+            }
+        }
+
+        private bool TabelaExiste(
+            SQLiteConnection connection,
+            SQLiteTransaction transaction,
+            string tableName)
+        {
+            using (SQLiteCommand command = new SQLiteCommand(
+                @"SELECT COUNT(*)
+          FROM sqlite_master
+          WHERE type = 'table'
+          AND name = @tableName;",
+                connection,
+                transaction))
+            {
+                command.Parameters.AddWithValue(
+                    "@tableName",
+                    tableName);
+
+                return Convert.ToInt32(command.ExecuteScalar()) > 0;
+            }
+        }
+
+        private int ExecutarDelete(
+            SQLiteConnection connection,
+            SQLiteTransaction transaction,
+            string sql)
+        {
+            using (SQLiteCommand command = new SQLiteCommand(
+                sql,
+                connection,
+                transaction))
+            {
+                return command.ExecuteNonQuery();
             }
         }
 

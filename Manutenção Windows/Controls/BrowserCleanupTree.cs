@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 /**
@@ -51,10 +52,39 @@ namespace Manutenção_Windows.Controls
         private readonly List<BrowserNode> browsers =
             new List<BrowserNode>();
 
+        private readonly VScrollBar scrollVertical =
+            new VScrollBar();
+
+        private int alturaConteudo;
+        private int deslocamentoVertical;
+
+        private int LarguraVisivel
+        {
+            get
+            {
+                return ClientSize.Width -
+                    (scrollVertical.Visible
+                        ? scrollVertical.Width
+                        : 0);
+            }
+        }
+
         public event EventHandler SelectionChanged;
 
         public BrowserCleanupTree()
         {
+
+            scrollVertical.Visible = false;
+            scrollVertical.SmallChange = ChildHeight;
+
+            scrollVertical.ValueChanged += (s, e) =>
+            {
+                deslocamentoVertical = scrollVertical.Value;
+                Invalidate();
+            };
+
+            Controls.Add(scrollVertical);
+
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
                 ControlStyles.UserPaint |
@@ -111,17 +141,30 @@ namespace Manutenção_Windows.Controls
 
         private void AtualizarAltura()
         {
-            int altura = HeaderHeight;
+            alturaConteudo = HeaderHeight;
 
             foreach (BrowserNode browser in browsers)
             {
-                altura += ParentHeight;
+                alturaConteudo += ParentHeight;
 
                 if (browser.Expanded)
-                    altura += browser.Categories.Count * ChildHeight;
+                {
+                    alturaConteudo +=
+                        browser.Categories.Count * ChildHeight;
+                }
             }
 
-            Height = altura + 5;
+            AtualizarBarraVertical();
+
+            Invalidate();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+
+            AtualizarBarraVertical();
+
             Invalidate();
         }
 
@@ -141,6 +184,55 @@ namespace Manutenção_Windows.Controls
                 }
 
                 return total;
+            }
+        }
+
+
+
+        private void AtualizarBarraVertical()
+        {
+            int larguraBarra =
+                SystemInformation.VerticalScrollBarWidth;
+
+            int alturaVisivel =
+                Math.Max(1, ClientSize.Height - HeaderHeight);
+
+            bool precisaRolar =
+                alturaConteudo > ClientSize.Height;
+
+            scrollVertical.Visible = precisaRolar;
+
+            if (precisaRolar)
+            {
+                scrollVertical.SetBounds(
+                    ClientSize.Width - larguraBarra,
+                    0,
+                    larguraBarra,
+                    ClientSize.Height);
+
+                scrollVertical.Minimum = 0;
+                scrollVertical.SmallChange = ChildHeight;
+                scrollVertical.LargeChange = alturaVisivel;
+
+                scrollVertical.Maximum =
+                    Math.Max(0, alturaConteudo - HeaderHeight - 1);
+
+                int valorMaximo = Math.Max(
+                    0,
+                    scrollVertical.Maximum -
+                    scrollVertical.LargeChange + 1);
+
+                if (deslocamentoVertical > valorMaximo)
+                    deslocamentoVertical = valorMaximo;
+
+                scrollVertical.Value = deslocamentoVertical;
+            }
+            else
+            {
+                deslocamentoVertical = 0;
+
+                if (scrollVertical.Value != 0)
+                    scrollVertical.Value = 0;
             }
         }
 
@@ -315,6 +407,8 @@ namespace Manutenção_Windows.Controls
 
             g.Clear(BackColor);
 
+            int largura = LarguraVisivel;
+
             using (SolidBrush headerBrush =
                 new SolidBrush(Color.FromArgb(240, 242, 245)))
             using (Pen linePen =
@@ -322,12 +416,15 @@ namespace Manutenção_Windows.Controls
             using (Brush textBrush =
                 new SolidBrush(ForeColor))
             {
+                // Cabeçalho fixo
                 g.FillRectangle(
                     headerBrush,
-                    0, 0, Width, HeaderHeight);
+                    0, 0, largura, HeaderHeight);
 
                 using (Font headerFont =
                     new Font(Font, FontStyle.Bold))
+                using (StringFormat format =
+                    new StringFormat())
                 {
                     g.DrawString(
                         "Navegador / Categoria",
@@ -335,17 +432,14 @@ namespace Manutenção_Windows.Controls
                         textBrush,
                         12, 8);
 
-                    StringFormat format = new StringFormat
-                    {
-                        Alignment = StringAlignment.Far
-                    };
+                    format.Alignment = StringAlignment.Far;
 
                     g.DrawString(
                         "Tamanho",
                         headerFont,
                         textBrush,
                         new RectangleF(
-                            Width - 110,
+                            largura - 110,
                             8,
                             95,
                             HeaderHeight),
@@ -356,13 +450,32 @@ namespace Manutenção_Windows.Controls
                     linePen,
                     0,
                     HeaderHeight - 1,
-                    Width,
+                    largura,
                     HeaderHeight - 1);
+
+                // Área rolável: somente as linhas abaixo do cabeçalho
+                GraphicsState estado = g.Save();
+
+                g.SetClip(new Rectangle(
+                    0,
+                    HeaderHeight,
+                    largura,
+                    Math.Max(0, ClientSize.Height - HeaderHeight)));
+
+                g.TranslateTransform(
+                    0,
+                    -deslocamentoVertical);
 
                 foreach (VisibleRow row in ObterLinhas())
                 {
-                    DesenharLinha(g, row, linePen, textBrush);
+                    DesenharLinha(
+                        g,
+                        row,
+                        linePen,
+                        textBrush);
                 }
+
+                g.Restore(estado);
             }
         }
 
@@ -379,7 +492,7 @@ namespace Manutenção_Windows.Controls
                 using (Brush bg =
                     new SolidBrush(Color.FromArgb(248, 249, 251)))
                 {
-                    g.FillRectangle(bg, 0, y, Width, ParentHeight);
+                    g.FillRectangle(bg, 0, y, LarguraVisivel, ParentHeight);
                 }
 
                 DesenharSeta(
@@ -454,7 +567,7 @@ namespace Manutenção_Windows.Controls
                 linePen,
                 0,
                 y + (row.IsParent ? ParentHeight : ChildHeight) - 1,
-                Width,
+               LarguraVisivel,
                 y + (row.IsParent ? ParentHeight : ChildHeight) - 1);
         }
 
@@ -537,7 +650,7 @@ namespace Manutenção_Windows.Controls
                 Font,
                 Brushes.DimGray,
                 new RectangleF(
-                    Width - 110,
+                    LarguraVisivel - 110,
                     y,
                     95,
                     altura),
@@ -568,8 +681,15 @@ namespace Manutenção_Windows.Controls
         {
             base.OnMouseClick(e);
 
+            // Ignora cliques na barra de rolagem
+            if (scrollVertical.Visible &&
+                e.X >= scrollVertical.Left)
+                return;
+
             if (e.Y < HeaderHeight)
                 return;
+
+            int mouseY = e.Y + deslocamentoVertical;
 
             foreach (VisibleRow row in ObterLinhas())
             {
@@ -577,7 +697,8 @@ namespace Manutenção_Windows.Controls
                     ? ParentHeight
                     : ChildHeight;
 
-                if (e.Y < row.Y || e.Y >= row.Y + altura)
+                if (mouseY < row.Y ||
+                    mouseY >= row.Y + altura)
                     continue;
 
                 if (row.IsParent)
@@ -603,9 +724,41 @@ namespace Manutenção_Windows.Controls
             }
         }
 
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+
+            if (!scrollVertical.Visible)
+                return;
+
+            int deslocamento = e.Delta > 0
+                ? -scrollVertical.SmallChange
+                : scrollVertical.SmallChange;
+
+            int valorMaximo = Math.Max(
+                0,
+                scrollVertical.Maximum -
+                scrollVertical.LargeChange + 1);
+
+            int novoValor = Math.Max(
+                0,
+                Math.Min(
+                    valorMaximo,
+                    scrollVertical.Value + deslocamento));
+
+            scrollVertical.Value = novoValor;
+        }
+
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
+
+            if (scrollVertical.Visible &&
+                e.X >= scrollVertical.Left)
+            {
+                Cursor = Cursors.Default;
+                return;
+            }
 
             Cursor = e.Y >= HeaderHeight
                 ? Cursors.Hand

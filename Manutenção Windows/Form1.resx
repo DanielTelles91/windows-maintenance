@@ -141,6 +141,10 @@ Ela utiliza os mecanismos de diagnóstico nativos do Windows para exibir informa
 Também executa a análise do repositório de componentes do Windows (WinSxS) pelo DISM, que informa o tamanho real ocupado e indica se uma limpeza de componentes antigos é recomendada.
 </value>
   </data>
+  <data name="label16.Text" xml:space="preserve">
+    <value>A Limpeza de Navegadores remove cache, cookies expirados e arquivos temporários acumulados pelos navegadores, liberando espaço em disco sem afetar favoritos, senhas salvas ou configurações pessoais.
+Também elimina dados residuais de navegação, contribuindo para um melhor desempenho e maior privacidade.</value>
+  </data>
   <metadata name="contextMenuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>
   </metadata>

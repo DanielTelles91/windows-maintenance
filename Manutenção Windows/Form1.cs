@@ -35,9 +35,18 @@ namespace Manutenção_Windows
         {
             InitializeComponent();
             treeLimpezaNavegadores.SelectionChanged +=
-    TreeLimpezaNavegadores_SelectionChanged;
+            TreeLimpezaNavegadores_SelectionChanged;
 
-           
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            new SoundPlayer(Properties.Resources.Win95_Boot).Play(); // Assim que a janela abrir, toca a música de boot
+
+            _checkDiskService = new CheckDiskService();
+            var unidades = _checkDiskService.ListarUnidades();
+            comboDiscos.DataSource = unidades; // Preenche o combo box com as unidades de armazenamento
+
         }
 
         private void TreeLimpezaNavegadores_SelectionChanged(
@@ -405,16 +414,7 @@ namespace Manutenção_Windows
 
 
 
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            new SoundPlayer(Properties.Resources.Win95_Boot).Play(); // Assim que a janela abrir, toca a música de boot
 
-            _checkDiskService = new CheckDiskService();
-            var unidades = _checkDiskService.ListarUnidades();
-            comboDiscos.DataSource = unidades; // Preenche o combo box com as unidades de armazenamento
-
-
-        }
 
 
         private async void btnAnalisarBoot_Click(object sender, EventArgs e)
@@ -507,6 +507,9 @@ namespace Manutenção_Windows
         }
 
 
+
+
+
         private async void btnAnalisarLimpeza_Click(object sender, EventArgs e)
         {
             await AnalisarLimpezaAsync();
@@ -542,6 +545,22 @@ namespace Manutenção_Windows
 
         private async Task AnalisarLimpezaAsync()
         {
+
+            _animacao = new ImageSequenceAnimator(
+picAnimacaoLimpezaSistema,
+new Image[]
+{
+                 Properties.Resources.Pasta_Lupa_1,
+                 Properties.Resources.Pasta_Lupa_2,
+                 Properties.Resources.Pasta_Lupa_3,
+},
+500
+);
+
+            _animacao.Start();
+
+
+
             lblAvisoWinSxS.Visible = false;
             lblAvisoWinSxS.Text = "";
 
@@ -588,18 +607,7 @@ namespace Manutenção_Windows
 
 
 
-            _animacao = new ImageSequenceAnimator(
-        picAnimacaoLimpezaSistema,
-        new Image[]
-        {
-                 Properties.Resources.Pasta_Lupa_1,
-                 Properties.Resources.Pasta_Lupa_2,
-                 Properties.Resources.Pasta_Lupa_3,
-        },
-        500
-    );
 
-            _animacao.Start();
 
 
 
@@ -660,7 +668,7 @@ namespace Manutenção_Windows
                         FormatarTamanhoLimpeza(resultadoWindows.TotalBytes);
 
                     itemWindows.SubItems[3].Text = "Analisado ✓";
-                  //  itemWindows.SubItems[3].ForeColor = Color.Green;
+                    //  itemWindows.SubItems[3].ForeColor = Color.Green;
 
                     itemWindows.Tag = resultadoWindows.TotalBytes;
 
@@ -682,7 +690,7 @@ namespace Manutenção_Windows
                     "Analisando Component Store com DISM...";
 
                 itemComponentStore.SubItems[3].Text = "Analisando ...";
-               // itemWindows.SubItems[3].ForeColor = Color.Orange;
+                // itemWindows.SubItems[3].ForeColor = Color.Orange;
 
                 try
                 {
@@ -692,13 +700,13 @@ namespace Manutenção_Windows
 
 
 
-// debug
+                    // debug
                     string caminhoLog = Path.Combine(
     AppDomain.CurrentDomain.BaseDirectory,
     "Analise_DISM.txt");
 
                     File.WriteAllText(caminhoLog, resultadoDism.Output);
-//
+                    //
 
 
 
@@ -776,7 +784,7 @@ namespace Manutenção_Windows
                 btnAnalisarLimpeza.Enabled = true;
 
                 _animacao.Stop();
-                
+
 
                 btnLimpar.Enabled = false;
                 AtualizarTotalLimpeza();
@@ -1132,7 +1140,7 @@ namespace Manutenção_Windows
                         "Falha na limpeza do Component Store.";
 
                     return;
-                } 
+                }
 
                 lblStatusLimpeza.Text =
                     "Manutenção concluída. Atualizando análise...";
@@ -1225,6 +1233,24 @@ namespace Manutenção_Windows
         private async void btnAnalisarNavegadores_Click(
       object sender, EventArgs e)
         {
+
+
+            _animacao = new ImageSequenceAnimator(
+picAnimacaoNavegador,
+new Image[]
+{
+                 Properties.Resources.navegador_analise_1,
+                 Properties.Resources.navegador_analise_2,
+                 Properties.Resources.navegador_analise_3,
+                 Properties.Resources.navegador_analise_4,
+},
+500
+);
+            _animacao.Start();
+            await Task.Delay(4000); // Tempo para animação
+
+
+
             btnAnalisarNavegadores.Enabled = false;
             btnLimparNavegadores.Enabled = false;
             navegadoresAnalisados = false;
@@ -1288,7 +1314,8 @@ namespace Manutenção_Windows
 
                 btnAnalisarNavegadores.Enabled = true;
 
-               
+                _animacao.Stop();
+
                 btnLimparNavegadores.Enabled =
     navegadoresAnalisados &&
     treeLimpezaNavegadores.GetSelectedItems().Count > 0;
@@ -1310,6 +1337,7 @@ namespace Manutenção_Windows
         private async void btnLimparNavegadores_Click(
      object sender, EventArgs e)
         {
+
             var selecionados =
                 treeLimpezaNavegadores.GetSelectedItems();
 
@@ -1373,8 +1401,7 @@ namespace Manutenção_Windows
 "mas os arquivos baixados serão preservados.\n" +
 "• Cookies e dados de sites podem desconectar você dos sites.\n" +
 "• Os dados de sessão e restauração de abas serão removidos.\n" +
-"• Senhas e favoritos serão preservados, desde que a limpeza " +
-"do histórico do Firefox seja implementada sem excluir o places.sqlite.\n\n" +
+"• Senhas e favoritos serão preservados durante a limpeza.\n\n" +
                 "Os navegadores selecionados precisam estar fechados.\n\n" +
                 "Deseja continuar?",
                 "Confirmar limpeza dos navegadores",
@@ -1396,6 +1423,22 @@ namespace Manutenção_Windows
 
             try
             {
+                _animacao = new ImageSequenceAnimator(
+picAnimacaoNavegador,
+new Image[]
+{
+                 Properties.Resources.navegador_Limpeza_1,
+                 Properties.Resources.navegador_Limpeza_2,
+                 Properties.Resources.navegador_Limpeza_3,
+                 Properties.Resources.navegador_Limpeza_4,
+},
+500
+);
+                _animacao.Start();
+                await Task.Delay(4000); // Tempo para animação
+
+
+
                 BrowserCleanupService service =
                     new BrowserCleanupService();
 
@@ -1444,17 +1487,21 @@ namespace Manutenção_Windows
                     ? "Limpeza concluída e análise atualizada."
                     : "Limpeza concluída com algumas falhas.";
 
+
                 string relatorio =
                     "Resultado da limpeza de navegadores\n\n" +
                     "Arquivos excluídos: " +
                     resultado.FilesDeleted + "\n" +
                     "Pastas removidas: " +
                     resultado.DirectoriesDeleted + "\n" +
-                    "Espaço liberado: " +
+                    "Registros de histórico e downloads removidos: " +
+                    resultado.RecordsDeleted + "\n" +
+                    "Espaço físico liberado: " +
                     BrowserCleanupTree.FormatarTamanho(
                         resultado.BytesFreed) + "\n" +
                     "Falhas: " +
                     resultado.Errors.Count;
+
 
                 if (resultado.Errors.Count > 0)
                 {
@@ -1486,7 +1533,7 @@ namespace Manutenção_Windows
 
 
 
-                 // DEBUG; salva area de trabalho
+                // DEBUG; salva area de trabalho
                 if (resultado.Errors.Count > 0)
                 {
                     string caminhoRelatorio = Path.Combine(
@@ -1552,6 +1599,8 @@ namespace Manutenção_Windows
                 btnLimparNavegadores.Enabled =
                     navegadoresAnalisados &&
                     treeLimpezaNavegadores.GetSelectedItems().Count > 0;
+
+                _animacao.Stop();
             }
         }
     }
