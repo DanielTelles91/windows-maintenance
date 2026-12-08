@@ -1,4 +1,4 @@
-## Windows Maintenance Tool
+## Windoctor – Windows Maintenance Tool
 
 As a child, I always wondered how Windows applications were built.
 This project is a practical answer to that question.
@@ -6,20 +6,98 @@ This project is a practical answer to that question.
 
 ## Overview
 
-Windows Maintenance Tool is a desktop application built with C# and WinForms, designed to simplify essential Windows maintenance tasks while exposing diagnostic information that is usually hidden from end users.
-The goal of this project is not only automation, but transparency allowing users to clearly see what the system is doing, what was found, and what was fixed.
+A Windows desktop application developed with C# and Windows Forms, designed to simplify system maintenance, diagnostics, and performance analysis.
+
+This project started from a personal curiosity about how Windows applications are built and evolved into a practical tool for exploring Windows system utilities, event logs, browser data, and maintenance operations.
+
+The main goal is to make Windows maintenance more transparent by presenting diagnostic information in a clear and accessible interface.
 
 
 ## Features
 
-- Run SFC (System File Checker) with administrator privileges
-- Execute DISM health checks and repairs
-- Parse and display CBS.log results in a readable format
-- Schedule CHKDSK to run at the next system boot
-- Read and display the last disk check report after reboot
-- Expose system maintenance information normally hidden by Windows
-- Visual and audio feedback inspired by classic Windows (95/98 era)
+1) Disk Check (CHKDSK)
 
+- List available fixed disk drives.
+- Execute CHKDSK with /f and /r parameters.
+- Schedule disk checks to run during the next system startup when required.
+- Retrieve and display the latest CHKDSK reports from Windows Event Logs.
+- Display disk check results directly in the application.
+
+
+2) System File Checker (SFC)
+
+- Execute sfc /scannow.
+- Monitor the execution process.
+- Parse the Windows CBS.log file.
+- Display information about files repaired during the scan.
+
+
+3) DISM
+
+- Perform Windows image health scans using DISM /Online /Cleanup-Image /ScanHealth.
+- Execute image repairs using DISM /Online /Cleanup-Image /RestoreHealth.
+- Parse CBS.log entries to extract diagnostic and repair information.
+- Display detected and repaired corruption information.
+
+
+4) Boot Performance Analysis
+
+- Retrieve Windows boot performance events from the Diagnostics Performance event log.
+- Analyze historical boot records.
+- Display boot performance information and individual startup phases.
+- Compare the selected boot with historical averages.
+- Identify applications, drivers, and services associated with slow startup events.
+- Present results through charts and detailed reports.
+
+
+5) Fast Startup Analysis
+
+- Check whether Windows Fast Startup is enabled.
+- Retrieve historical startup type information from Windows event logs.
+- Identify possible Fast Startup limitations.
+- Query available power states using powercfg.
+
+
+6) System Cleanup
+
+- Analyze temporary files and folders.
+- Display folder sizes and the amount of space available for cleanup.
+- Select individual cleanup locations.
+- Remove temporary files while preserving the original temporary folder structure.
+- Analyze the Windows Component Store (WinSxS) using DISM.
+- Display component store information, including actual size, shared size, backup data, cache size, and cleanup recommendations.
+- Execute the supported DISM component cleanup operation.
+
+
+7) Browser Cleanup
+
+
+Supported browsers:
+
+Microsoft Edge
+Google Chrome
+Mozilla Firefox
+
+
+Available cleanup categories:
+
+- Browsing cache
+- GPU cache
+- Code cache
+- Browsing history and downloads
+- Cookies and website data
+- Sessions
+
+
+Additional functionality:
+
+- Custom browser tree with expandable browser entries.
+- Three state selection checkboxes.
+- Individual category sizes and selected space totals.
+- Vertical scrolling for expanded browser categories.
+- Browser process verification before cleanup.
+- SQLite database operations for Firefox history and download records.
+- Cleanup results showing deleted files, directories, freed space, and deleted database records.
 
 ## Screenshot
 <p align="center">
@@ -36,26 +114,35 @@ https://github.com/user-attachments/assets/9eddab80-deeb-42a3-b0ce-922ac9443d91
 ## Technologies Used
 
 - C#
-- .NET (WinForms)
-- Windows system utilities (SFC, DISM, CHKDSK)
-- Log parsing and process execution with elevated privileges
+- Windows Forms (WinForms)
+- .NET Framework 4.8
+- SQLite – Firefox browsing history and download database operations.
+- Microsoft.Diagnostics.Tracing.TraceEvent – Windows diagnostics and tracing support.
+- PowerShell – Windows system information and maintenance operations.
+- Windows Event Logs – Boot performance and CHKDSK report analysis.
+- Windows native utilities – SFC, DISM, CHKDSK, PowerCFG, and wevtutil.
+- Visual Studio 2022
 
 
 ## Purpose
 
 This project was created to:
 
-- Simplify common Windows maintenance and diagnostic tasks
-- Provide clear feedback instead of silent background operations
-- Make system health information accessible and understandable
-- Explore native Windows development using WinForms and C#
-- Combine classic UX concepts with modern Windows environments
+- Explore Windows system maintenance and diagnostic tools.
+- Simplify access to information normally scattered across Windows utilities and event logs.
+- Provide clear feedback during maintenance operations.
+- Develop practical Windows desktop applications using C# and WinForms.
+- Study Windows internals, system performance, and browser data management.
+- Combine classic Windows inspired interface elements with modern maintenance functionality.
 
 
 ## Development Status
 
-This project is still in development.
-It is not production ready yet and should be used for testing or learning purposes only.
+Windoctor is an ongoing personal development project.
+
+New features, improvements, and refinements are continuously added as the application evolves.
+
+The application is provided primarily for educational, experimental, and portfolio purposes. Always review the operation being performed before executing system maintenance or cleanup tasks.
 
 
 ## Author
@@ -70,5 +157,5 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Notes
 
-This is a personal project developed as part of my technical portfolio.
-It reflects my interest in operating systems, diagnostics, system internals, and user focused tooling.
+Windoctor is an independent project and is not affiliated with or endorsed by Microsoft.
+It was developed as part of my technical portfolio and reflects my interest in software development, Windows internals, system diagnostics, and desktop application engineering.

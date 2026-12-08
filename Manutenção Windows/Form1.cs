@@ -24,11 +24,8 @@ namespace Manutenção_Windows
     {
 
         private ImageSequenceAnimator _animacao;
-
         private CheckDiskService _checkDiskService;
-
         private List<BootPerformanceModel> _dadosBoot;
-
         private bool navegadoresAnalisados = false;
 
         public Form1()
@@ -42,7 +39,6 @@ namespace Manutenção_Windows
         private void Form1_Load(object sender, EventArgs e)
         {
             new SoundPlayer(Properties.Resources.Win95_Boot).Play(); // Assim que a janela abrir, toca a música de boot
-
             _checkDiskService = new CheckDiskService();
             var unidades = _checkDiskService.ListarUnidades();
             comboDiscos.DataSource = unidades; // Preenche o combo box com as unidades de armazenamento
@@ -68,9 +64,8 @@ namespace Manutenção_Windows
         {
 
             picAnimacaoRelatorio.Visible = true;
-            //_animacao = new ImageSequenceAnimator(picAnimacaoRelatorio, @"Resources\anim_Relatorio", 50); // Inicio da animação da lupa
 
-            _animacao = new ImageSequenceAnimator(
+            _animacao = new ImageSequenceAnimator(  // Inicio da animação da lupa
                 picAnimacaoRelatorio,
                 new Image[]
                 {
@@ -121,11 +116,7 @@ namespace Manutenção_Windows
                 picAnimacaoRelatorio.Visible = false;
             }
 
-
-
         }
-
-
 
         private async void btnVerificarDisco_Click(object sender, EventArgs e) // Executa verificação
         {
@@ -216,11 +207,7 @@ namespace Manutenção_Windows
                 this.TopMost = false; // Força a janela do app ficar em primeiro plano
             }
 
-
         }
-
-
-
 
 
         private async void btnSfc_Click(object sender, EventArgs e)
@@ -282,10 +269,10 @@ namespace Manutenção_Windows
 
         private async void btnDismVerificar_Click(object sender, EventArgs e)
         {
+            btnDismVerificar.Enabled = false;
+            btnDismReparar.Enabled = false;
 
-            // _animacao = new ImageSequenceAnimator(picAnimacaoDISM, @"Resources\anim_DISM", 250); // Inicio da animação da lupa
-
-            _animacao = new ImageSequenceAnimator(
+            _animacao = new ImageSequenceAnimator( // Inicio da animação da lupa
                 picAnimacaoDISM,
                 new Image[]
                 {
@@ -315,6 +302,8 @@ namespace Manutenção_Windows
                 new SoundPlayer(Properties.Resources.Win95_Erro).Play();
                 _animacao.Stop(); // Para a animação da lupa
                 this.TopMost = false;
+                btnDismVerificar.Enabled = true;
+                btnDismReparar.Enabled = true;
                 return;
             }
 
@@ -340,8 +329,11 @@ namespace Manutenção_Windows
             }
 
 
+
             _animacao.Stop(); // Para a animação da lupa
             this.TopMost = false;
+            btnDismVerificar.Enabled = true;
+            btnDismReparar.Enabled = true;
 
         }
 
@@ -350,8 +342,10 @@ namespace Manutenção_Windows
 
         private async void btnDismReparar_Click(object sender, EventArgs e)
         {
+            btnDismVerificar.Enabled = false;
+            btnDismReparar.Enabled = false;
 
-            // _animacao = new ImageSequenceAnimator(picAnimacaoDISM, @"Resources\anim_DISM", 250); // Inicio da animação da lupa
+            // Inicio da animação da lupa
 
             _animacao = new ImageSequenceAnimator(
                 picAnimacaoDISM,
@@ -379,6 +373,8 @@ namespace Manutenção_Windows
                 new SoundPlayer(Properties.Resources.Win95_Erro).Play();
                 _animacao.Stop(); // Para a animação da lupa
                 txtDismOutput.AppendText("X Nenhum resultado do reparo foi encontrado no log.\r\n");
+                btnDismVerificar.Enabled = true;
+                btnDismReparar.Enabled = true;
                 return;
             }
 
@@ -407,6 +403,8 @@ namespace Manutenção_Windows
                 txtDismOutput.AppendText(":) Nenhuma corrupção foi detectada na imagem do Windows.\r\n");
                 new SoundPlayer(Properties.Resources.Win95_Ok).Play();
             }
+            btnDismVerificar.Enabled = true;
+            btnDismReparar.Enabled = true;
             _animacao.Stop(); // Para a animação da lupa
             this.TopMost = false; // A janela no app não fica forçado em primeiro plano
 
@@ -701,11 +699,10 @@ new Image[]
 
 
                     // debug
-                    string caminhoLog = Path.Combine(
-    AppDomain.CurrentDomain.BaseDirectory,
-    "Analise_DISM.txt");
-
-                    File.WriteAllText(caminhoLog, resultadoDism.Output);
+                  //  string caminhoLog = Path.Combine(
+                  //  AppDomain.CurrentDomain.BaseDirectory,
+                  //  "Analise_DISM.txt");
+                  //  File.WriteAllText(caminhoLog, resultadoDism.Output);
                     //
 
 
@@ -1230,6 +1227,12 @@ new Image[]
             }
         }
 
+
+
+
+
+
+
         private async void btnAnalisarNavegadores_Click(
       object sender, EventArgs e)
         {
@@ -1282,6 +1285,7 @@ new Image[]
 
                 if (resultados.Count > 0)
                 {
+                    new SoundPlayer(Properties.Resources.Win95_Ok).Play();
                     lblStatusNavegadores.Text =
                         "Análise concluída. " +
                         resultados.Count +
@@ -1289,12 +1293,14 @@ new Image[]
                 }
                 else
                 {
+                    new SoundPlayer(Properties.Resources.Win95_Ok).Play();
                     lblStatusNavegadores.Text =
                         "Nenhum perfil de navegador encontrado.";
                 }
             }
             catch (Exception ex)
             {
+                new SoundPlayer(Properties.Resources.Win95_Erro).Play();
                 lblStatusNavegadores.Text =
                     "Erro durante a análise.";
 
@@ -1505,6 +1511,8 @@ new Image[]
 
                 if (resultado.Errors.Count > 0)
                 {
+
+                    
                     relatorio += "\n\nDetalhes das falhas:\n";
 
                     foreach (string erro in resultado.Errors.Take(10))
@@ -1534,21 +1542,19 @@ new Image[]
 
 
                 // DEBUG; salva area de trabalho
-                if (resultado.Errors.Count > 0)
-                {
-                    string caminhoRelatorio = Path.Combine(
-                        Environment.GetFolderPath(
-                            Environment.SpecialFolder.DesktopDirectory),
-                        "Relatorio_Limpeza_Navegadores.txt");
+                //     if (resultado.Errors.Count > 0)
+                //    {
+                //        string caminhoRelatorio = Path.Combine(
+                //           Environment.GetFolderPath(
+                //               Environment.SpecialFolder.DesktopDirectory),
+                //           "Relatorio_Limpeza_Navegadores.txt");
 
-                    File.WriteAllText(caminhoRelatorio, relatorio);
+                //       File.WriteAllText(caminhoRelatorio, relatorio);
 
-                    relatorio +=
-                        "\n\nRelatório completo salvo na Área de Trabalho:\n" +
-                        caminhoRelatorio;
-                }
-
-
+                //       relatorio +=
+                //           "\n\nRelatório completo salvo na Área de Trabalho:\n" +
+                //          caminhoRelatorio;
+                //   }
 
 
 
@@ -1563,6 +1569,8 @@ new Image[]
 
 
 
+
+                new SoundPlayer(Properties.Resources.Win95_Ok).Play();
 
                 MessageBox.Show(
                     relatorio,
@@ -1574,6 +1582,8 @@ new Image[]
             }
             catch (Exception ex)
             {
+                new SoundPlayer(Properties.Resources.Win95_Erro).Play();
+
                 navegadoresAnalisados = false;
 
                 lblStatusNavegadores.Text =
