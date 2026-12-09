@@ -16,7 +16,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 ## Features
 
 1) Disk Check (CHKDSK)
-
 - List available fixed disk drives.
 - Execute CHKDSK with /f and /r parameters.
 - Schedule disk checks to run during the next system startup when required.
@@ -25,7 +24,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 
 2) System File Checker (SFC)
-
 - Execute sfc /scannow.
 - Monitor the execution process.
 - Parse the Windows CBS.log file.
@@ -33,7 +31,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 
 3) DISM
-
 - Perform Windows image health scans using DISM /Online /Cleanup-Image /ScanHealth.
 - Execute image repairs using DISM /Online /Cleanup-Image /RestoreHealth.
 - Parse CBS.log entries to extract diagnostic and repair information.
@@ -41,7 +38,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 
 4) Boot Performance Analysis
-
 - Retrieve Windows boot performance events from the Diagnostics Performance event log.
 - Analyze historical boot records.
 - Display boot performance information and individual startup phases.
@@ -51,7 +47,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 
 5) Fast Startup Analysis
-
 - Check whether Windows Fast Startup is enabled.
 - Retrieve historical startup type information from Windows event logs.
 - Identify possible Fast Startup limitations.
@@ -59,7 +54,6 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 
 6) System Cleanup
-
 - Analyze temporary files and folders.
 - Display folder sizes and the amount of space available for cleanup.
 - Select individual cleanup locations.
@@ -74,13 +68,10 @@ The main goal is to make Windows maintenance more transparent by presenting diag
 
 Supported browsers:
 
-Microsoft Edge
-Google Chrome
-Mozilla Firefox
+Microsoft Edge, Google Chrome and Mozilla Firefox
 
 
 Available cleanup categories:
-
 - Browsing cache
 - GPU cache
 - Code cache
@@ -90,7 +81,6 @@ Available cleanup categories:
 
 
 Additional functionality:
-
 - Custom browser tree with expandable browser entries.
 - Three state selection checkboxes.
 - Individual category sizes and selected space totals.
@@ -101,9 +91,13 @@ Additional functionality:
 
 ## Screenshot
 <p align="center">
-  <img src="screenshots/telaInicial.png" width="32%">
-  <img src="screenshots/chkdsk.png" width="32%">
-  <img src="screenshots/Dism.png" width="32%">
+  <img src="screenshots/telaInicial.png" width="22%">
+  <img src="screenshots/chkdsk.png" width="22%">
+  <img src="screenshots/sfc.png" width="22%">
+  <img src="screenshots/Dism.png" width="22%">
+  <img src="screenshots/analiseBoot.png" width="22%">
+  <img src="screenshots/limpezaSistema.png" width="22%">
+  <img src="screenshots/limpezaNavegadores.png" width="22%">
 </p>
 
 ## Demo Video
