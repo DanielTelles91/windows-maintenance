@@ -102,7 +102,8 @@ Additional functionality:
 
 ## Demo Video
 
-https://github.com/user-attachments/assets/9eddab80-deeb-42a3-b0ce-922ac9443d91
+https://github.com/user-attachments/assets/0b12fa04-5acc-400c-b082-099f33124d16
+
 
 
 ## Technologies Used
